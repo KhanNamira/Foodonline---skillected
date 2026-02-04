@@ -1,8 +1,7 @@
 from django.shortcuts import render,redirect
-from django.http import HttpResponse
-from .forms import UserForm
-from .models import User
+from .forms import UserForm, VendorForm
 from django.contrib import messages
+from .models import User
 
 # Create your views here.
 
@@ -37,3 +36,36 @@ def registerUser(request):
         'form': form
     }
     return render(request, 'accounts/registerUser.html', context)
+
+
+def registerVendor(request):
+    if request.method == 'POST':
+        user_form = UserForm(request.POST)
+        vendor_form = VendorForm(request.POST)
+
+        if user_form.is_valid() and vendor_form.is_valid():
+            user = user_form.save(commit=False)
+            user.set_password(user_form.cleaned_data['password'])
+            user.role = User.RESTAURANT
+            user.is_active = True
+            user.save()
+
+            vendor = vendor_form.save(commit=False)
+            vendor.user = user
+            vendor.is_approved = False   # wait for admin approval
+            vendor.save()
+
+            messages.success(request, 'Restaurant registered successfully! Please wait for approval.')
+            return redirect('registerVendor')
+        else:
+            print(user_form.errors, vendor_form.errors)
+
+    else:
+        user_form = UserForm()
+        vendor_form = VendorForm()
+
+    context = {
+        'user_form': user_form,
+        'vendor_form': vendor_form
+    }
+    return render(request, 'accounts/registerVendor.html', context)

@@ -98,6 +98,19 @@ class UserProfile(models.Model):
         return self.user.email
     
 
+class Vendor(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    vendor_name = models.CharField(max_length=100)
+    restaurant_name = models.CharField(max_length=150)
+    # email = models.EmailField(max_length=100, unique=True)
+    # phone_number = models.CharField(max_length=12, blank=True)
+    # role = models.PositiveSmallIntegerField(choices=ROLE_CHOICE, blank=True, null=True)
+
+    is_approved = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.restaurant_name
 
 
 # post_save.connect(post_Save_create_profile_receiver, sennder = User )
